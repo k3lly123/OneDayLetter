@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import api from '../services/api';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Send } from 'lucide-react';
@@ -9,35 +10,29 @@ const PreviewLetter = () => {
     const { text, email, isShareable } = location.state || {}; // Simple checking, in real app handle null state
     const [isSending, setIsSending] = useState(false);
 
-    if (!text) {
-        navigate('/');
-        return null;
-    }
+    useEffect(() => {
+        if (!text) {
+            navigate('/');
+        }
+    }, [text, navigate]);
+
+    if (!text) return null;
 
     const handleSend = async () => {
         setIsSending(true);
         try {
             const start = Date.now();
-            const response = await fetch('http://localhost:5000/api/letters', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, letter_text: text, is_shareable: isShareable }),
-            });
+            await api.createLetter({ email, letter_text: text, is_shareable: isShareable });
 
-            if (response.ok) {
-                // Add artificial delay for "processing/folding" feel
-                const elapsed = Date.now() - start;
-                const remaining = Math.max(0, 1500 - elapsed);
-                setTimeout(() => {
-                    navigate('/success');
-                }, remaining);
-            } else {
-                alert('Something went wrong. Please try again.');
-                setIsSending(false);
-            }
+            // Add artificial delay for "processing/folding" feel
+            const elapsed = Date.now() - start;
+            const remaining = Math.max(0, 1500 - elapsed);
+            setTimeout(() => {
+                navigate('/success');
+            }, remaining);
         } catch (error) {
             console.error('Error:', error);
-            alert('Failed to connect to server.');
+            alert(error.message || 'Failed to connect to server.');
             setIsSending(false);
         }
     };

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import api from '../services/api';
 import { motion } from 'framer-motion';
 
 const Admin = () => {
@@ -7,8 +8,7 @@ const Admin = () => {
 
     const fetchLetters = async () => {
         try {
-            const res = await fetch('http://localhost:5000/api/admin/letters');
-            const data = await res.json();
+            const data = await api.getAllLetters();
             setLetters(data);
         } catch (err) {
             console.error(err);
@@ -24,15 +24,11 @@ const Admin = () => {
     const handleForceSend = async (id) => {
         if (!confirm('Are you sure you want to force send this letter now?')) return;
         try {
-            const res = await fetch(`http://localhost:5000/api/admin/letters/${id}/send`, { method: 'POST' });
-            if (res.ok) {
-                alert('Sent!');
-                fetchLetters();
-            } else {
-                alert('Failed');
-            }
+            await api.forceSendLetter(id);
+            alert('Sent!');
+            fetchLetters();
         } catch (err) {
-            alert('Error');
+            alert('Error: ' + err.message);
         }
     };
 
